@@ -10,23 +10,16 @@ CORS(app)
 
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
 
-# Proměnná prostředí z hostingu (např. Render)
 AAA_KEY = os.environ.get("AAA", "")
-
-# 1. Firemní dokumentace
 
 BASE_DIR = Path(__file__).resolve().parent
 DOCUMENTATION_PATH = BASE_DIR / "doc" / "podpora.md"
 
 try:
-    documentation = DOCUMENTATION_PATH.read_text(
-        encoding="utf-8"
-    )
+    documentation = DOCUMENTATION_PATH.read_text(encoding="utf-8")
 except FileNotFoundError:
     documentation = ""
 
-
-# Odstranění diakritiky pro vyhledávání
 
 def normalize(text):
     return "".join(
@@ -34,8 +27,6 @@ def normalize(text):
         if not unicodedata.combining(c)
     )
 
-
-# 2. Test serveru
 
 @app.get("/")
 def home():
@@ -46,37 +37,23 @@ def home():
 def health():
     return jsonify({
         "status": "ok",
-        "mode": "documentation",
         "documentation": bool(documentation.strip()),
         "aaa_configured": bool(AAA_KEY)
     })
 
 
-# 3. Zákaznická podpora
-
 @app.post("/chat")
 def chat():
-    data = request.get_json(silent=True)
-
-    if not isinstance(data, dict):
-        return jsonify({"error": "Neplatná data."}), 400
-
-    message = data.get("message")
+    data = request.get_json(silent=True) or {}
+    message = data.get("message", "")
 
     if not isinstance(message, str) or not message.strip():
         return jsonify({"error": "Dotaz je prázdný."}), 400
 
-    message = message.strip()
-
-    if len(message) > 2000:
-        return jsonify({"error": "Dotaz je příliš dlouhý."}), 400
-
     if not documentation.strip():
-        return jsonify({
-            "error": "Chybí firemní dokumentace."
-        }), 500
+        return jsonify({"error": "Chybí dokumentace doc/podpora.md."}), 500
 
-    dotaz = normalize(message)
+    dotaz = normalize(message.strip())
 
     temata = {
         "e104": "2. Chyba E104",
@@ -96,37 +73,21 @@ def chat():
         "vraceni": "9. Vrácení platby"
     }
 
-    reply = (
-        "Dokumentace neobsahuje řešení tohoto problému. "
-        "Uveďte prosím verzi hry, operační systém "
-        "a přesné chybové hlášení. "
-        "Problém bude potřeba předat pracovníkovi podpory."
-    )
+    reply = "Dokumentace neobsahuje řešení tohoto problému."
 
     for slovo, nadpis in temata.items():
         if slovo in dotaz:
             zacatek = documentation.find("## " + nadpis)
-
             if zacatek != -1:
                 konec = documentation.find("\n---", zacatek)
-
                 if konec == -1:
                     konec = len(documentation)
-
-                reply = documentation[zacatek:konec].strip()
-                reply = reply.replace("## ", "").replace("**", "")
+                reply = documentation[zacatek:konec].replace("## ", "").replace("**", "").strip()
                 break
 
     return jsonify({"reply": reply})
 
 
-# 4. Lokální spuštění
-
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8000"))
-
-    app.run(
-        host="127.0.0.1",
-        port=port,
-        debug=False
-    )
+    app.run(host="0.0.0.0", port=port, debug=False)
