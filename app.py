@@ -10,13 +10,13 @@ CORS(app)
 
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
 
-# Proměnná prostředí z hostingu (Render / apod.)
+# Proměnná prostředí z hostingu (např. Render)
 AAA_KEY = os.environ.get("AAA", "")
 
 # 1. Firemní dokumentace
 
 BASE_DIR = Path(__file__).resolve().parent
-DOCUMENTATION_PATH = BASE_DIR / "docs" / "podpora.md"
+DOCUMENTATION_PATH = BASE_DIR / "doc" / "podpora.md"
 
 try:
     documentation = DOCUMENTATION_PATH.read_text(
