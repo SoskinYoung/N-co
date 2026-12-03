@@ -2,6 +2,7 @@
 const USE_BACKEND = true;
 const BACKEND_URL = "https://docs-c4ti.onrender.com/chat";
 const STUDENT_ID = "Gracjan_CemerysITE";
+const API_KEY = "b6c5b907d71ef0e3cbe70af3ba440756";
 
 const form = document.getElementById("question-form");
 const textarea = document.getElementById("question");
@@ -40,9 +41,17 @@ form.addEventListener("submit", async (e) => {
     }
 
     // --- REAL MODE (s backendem) ---
+    const headers = {
+      "Content-Type": "application/json"
+    };
+
+    if (API_KEY) {
+      headers["X-API-Key"] = API_KEY;
+    }
+
     const res = await fetch(BACKEND_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(payload)
     });
 
