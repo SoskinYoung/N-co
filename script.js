@@ -1,79 +1,30 @@
-// Přepínač: zatím bez backendu
-const USE_BACKEND = true;
 const BACKEND_URL = "https://docs-c4ti.onrender.com/chat";
-const STUDENT_ID = "Gracjan_CemerysITE";
-const API_KEY = "b6c5b907d71ef0e3cbe70af3ba440756";
 
 const form = document.getElementById("question-form");
 const textarea = document.getElementById("question");
-const emailInput = document.getElementById("email");
 const answerDiv = document.getElementById("answer");
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const text = textarea.value.trim();
-  const email = emailInput.value.trim();
-
   if (!text) {
-    answerDiv.textContent = "Nejdřív napiš dotaz.";
+    answerDiv.textContent = "Napiš dotaz.";
     return;
   }
 
-  // vždy ukážeme "loading"
-  answerDiv.textContent = "Zpracovávám dotaz…";
-  form.querySelector("button").disabled = true;
+  answerDiv.textContent = "Načítám odpověď…";
 
   try {
-    const payload = {
-      message: text,
-      student: STUDENT_ID,
-      email: email || null
-    };
-
-    // --- FAKE MODE (bez backendu) ---
-    if (!USE_BACKEND) {
-      answerDiv.textContent =
-        `Demo odpověď (bez serveru)\n\n` +
-        `Student: ${payload.student}\n` +
-        `Dotaz: ${payload.message}`;
-      return;
-    }
-
-    // --- REAL MODE (s backendem) ---
-    const headers = {
-      "Content-Type": "application/json"
-    };
-
-    if (API_KEY) {
-      headers["X-API-Key"] = API_KEY;
-    }
-
     const res = await fetch(BACKEND_URL, {
       method: "POST",
-      headers,
-      body: JSON.stringify(payload)
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text })
     });
 
-    if (!res.ok) {
-      answerDiv.textContent = "Server vrátil chybu: " + res.status;
-      return;
-    }
-
     const data = await res.json();
-
-    if (data.reply) {
-      answerDiv.textContent = data.reply;
-    } else if (data.error) {
-      answerDiv.textContent = "Chyba serveru: " + data.error;
-    } else {
-      answerDiv.textContent = "Server nevrátil žádnou odpověď.";
-    }
+    answerDiv.textContent = data.reply || data.error || `Chyba ${res.status}`;
   } catch (err) {
-    console.error(err);
     answerDiv.textContent = "Nepodařilo se spojit se serverem.";
-  } finally {
-    form.querySelector("button").disabled = false;
-    textarea.value = "";
   }
 });
