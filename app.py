@@ -1,4 +1,3 @@
-
 import os
 import unicodedata
 from pathlib import Path
@@ -10,6 +9,9 @@ app = Flask(__name__)
 CORS(app)
 
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
+
+# Proměnná prostředí z hostingu (Render / apod.)
+AAA_KEY = os.environ.get("AAA", "")
 
 # 1. Firemní dokumentace
 
@@ -45,7 +47,8 @@ def health():
     return jsonify({
         "status": "ok",
         "mode": "documentation",
-        "documentation": bool(documentation.strip())
+        "documentation": bool(documentation.strip()),
+        "aaa_configured": bool(AAA_KEY)
     })
 
 
@@ -127,4 +130,3 @@ if __name__ == "__main__":
         port=port,
         debug=False
     )
-    
